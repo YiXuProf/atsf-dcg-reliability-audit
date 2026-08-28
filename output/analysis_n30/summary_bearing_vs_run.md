@@ -1,7 +1,7 @@
 # Cell D: bearing-level split vs run-level split
 
-Run-level dir: `C:\Users\xuyix\Desktop\02.核电\code\code01\output\experiments\CellD_Paderborn_ATSF`
-Bearing-level dir: `C:\Users\xuyix\Desktop\02.核电\code\code01\output\experiments\CellD_Paderborn_ATSF_bearing`
+Run-level dir: output/experiments/CellD_Paderborn_ATSF
+Bearing-level dir: output/experiments/CellD_Paderborn_ATSF_bearing
 
 Code labels KB as **BothRings**. The supplement may say outer-ring for KB; do not change code labels.
 
