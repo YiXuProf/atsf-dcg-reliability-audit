@@ -27,7 +27,7 @@ Figure generators are named by **manuscript number** (`scripts/make_fig01_â€¦` â
 - Windows / Linux / macOS. Run all commands from the **repository root** (the folder that contains `main.py`).
 
 ```bash
-git clone https://github.com/YiXuProf/atsf-dcg-reliability-audit.git
+git clone <this-repository-url>.git
 cd atsf-dcg-reliability-audit
 python -m venv .venv
 
