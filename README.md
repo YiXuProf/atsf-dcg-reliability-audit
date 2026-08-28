@@ -1,12 +1,5 @@
 # ATSF-DCG: five-cell reliability audit
 
-Companion code for the manuscript:
-
-> Yi Xu. _Silent Failures of Adaptive Mechanisms in Data-Driven Nuclear Power Plant Transient Diagnosis: A Component-Level Reliability Audit Across Simulated and Measured Data._ (under review)
-
-**Author:** Yi Xu — School of Information Engineering, Hunan Industry Polytechnic, Changsha, Hunan 410208, China  
-**Email:** [Yi.Xu.Prof@outlook.com](mailto:Yi.Xu.Prof@outlook.com) · **ORCID:** [0009-0002-3789-8136](https://orcid.org/0009-0002-3789-8136)
-
 This repository contains the model and experiment code, already-run paper artifacts (`output/`), and `main.py` to re-export **Fig. 1–13** and **Table I–VI / S1–S15** (including S8a). The three public datasets are **not** redistributed (copyright / licence). Download them into `data/` as described below.
 
 Figure generators are named by **manuscript number** (`scripts/make_fig01_…` … `make_fig13.py`). Their outputs use the **same stems** as `output/paper/figures/` (e.g. `fig10_early_indicator_trajectories`).
@@ -433,10 +426,5 @@ The code locates `data/` and `output/` from the repository root; you usually do 
 
 ## 8. Licence and citation
 
-**Licence:** this repository’s code is released under the [MIT License](LICENSE) (Copyright © 2026 Yi Xu). Datasets are **not** redistributed; NPPAD / TEP / Paderborn keep their own terms (Paderborn is **CC BY-NC 4.0**, non-commercial). MIT on the code does not change those dataset licences.
+**Licence:** this repository’s code is released under the [MIT License](LICENSE) . Datasets are **not** redistributed; NPPAD / TEP / Paderborn keep their own terms (Paderborn is **CC BY-NC 4.0**, non-commercial). MIT on the code does not change those dataset licences.
 
-**Citation** (manuscript under review):
-
-> Yi Xu. _Silent Failures of Adaptive Mechanisms in Data-Driven Nuclear Power Plant Transient Diagnosis: A Component-Level Reliability Audit Across Simulated and Measured Data._ (under review)
-
-**Contact:** Yi Xu — [Yi.Xu.Prof@outlook.com](mailto:Yi.Xu.Prof@outlook.com) · ORCID [0009-0002-3789-8136](https://orcid.org/0009-0002-3789-8136)
