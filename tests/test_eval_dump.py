@@ -31,9 +31,9 @@ sys.path.insert(0, str(ROOT))
 
 # output filenames use the v4 numbering (renamed in commit "figures: rename
 # outputs to v4 numbering"); the stdout stat tags below keep the paper's
-# [fig1]-[fig5] numbering
-FIG_STEMS = ["fig2_fusion_weight_dist", "fig3_fusion_weight_by_class",
-             "fig4_gate_heatmap", "fig5_tsne", "fig6_confusion_matrix"]
+# Manuscript figure numbering
+FIG_STEMS = ["fig03_fusion_weight_dist", "fig04_fusion_weight_by_class",
+             "fig05_gate_heatmap", "fig06_tsne", "fig07_confusion_matrix"]
 
 
 def _unit_tests() -> None:
@@ -137,16 +137,16 @@ def main() -> None:
             assert f.is_file() and f.stat().st_size > 0, f"missing/empty {f}"
 
     # stdout stats needed for the paper text must be present and parse
-    m = re.search(r"\[fig2\] per-class mean alpha band: \[([\d.]+), ([\d.]+)\]",
+    m = re.search(r"\[fig4\] per-class mean alpha band: \[([\d.]+), ([\d.]+)\]",
                   proc.stdout)
     assert m, proc.stdout
     assert all(0.0 <= float(v) <= 1.0 for v in m.groups())
-    m = re.search(r"\[fig4\] silhouette \(high-dim\): raw=(-?[\d.]+) -> "
+    m = re.search(r"\[fig6\] silhouette \(high-dim\): raw=(-?[\d.]+) -> "
                   r"z=(-?[\d.]+)", proc.stdout)
     assert m, proc.stdout
     assert all(-1.0 <= float(v) <= 1.0 for v in m.groups())
-    assert "[fig3] gate saturation S(0.9)" in proc.stdout
-    m = re.search(r"\[fig5\] accuracy implied by confusion matrix: ([\d.]+)",
+    assert "[fig5] gate saturation S(0.9)" in proc.stdout
+    m = re.search(r"\[fig7\] accuracy implied by confusion matrix: ([\d.]+)",
                   proc.stdout)
     assert m and abs(float(m.group(1)) - acc_csv) < 5e-4
 

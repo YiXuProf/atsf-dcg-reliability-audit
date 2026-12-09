@@ -1,0 +1,19 @@
+{
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+  ],
+  "n_seeds": 10,
+  "unit_of_inference": "training seed",
+  "interval": "two-sided t 95% CI",
+  "paired_test": "two-sided Wilcoxon signed-rank with Holm correction",
+  "source": "run_counterfactual_interventions.py"
+}
