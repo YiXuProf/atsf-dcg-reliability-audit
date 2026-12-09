@@ -96,8 +96,8 @@ def straight(x1, y1, x2, y2, ms=18):
 
 
 # ---- lane labels and divider ----
-ax.text(1.5, 50.4525, "TRAINING (epoch 2–3)", ha="left", va="center", fontsize=11,
-        fontweight="bold", color=C_TEXT)  # +1 px (990 px / 52 units = 19.04 px/unit)
+ax.text(1.5, 51.03, "TRAINING (epoch 2–3)", ha="left", va="center", fontsize=11,
+        fontweight="bold", color=C_TEXT)  # +12 px total (990 px / 52 units = 19.04 px/unit)
 ax.text(1.5, 22.6, "DEPLOYMENT", ha="left", va="center", fontsize=11,
         fontweight="bold", color=C_TEXT)
 ax.plot([0, 162], [24.8, 24.8], ls=(0, (6, 4)), lw=1.2, color="#999999", zorder=0)

@@ -1,5 +1,12 @@
 # ATSF-DCG: five-cell reliability audit
 
+Companion code for the manuscript:
+
+> Yi Xu. _Silent Failures of Adaptive Mechanisms in Data-Driven Nuclear Power Plant Transient Diagnosis: A Component-Level Reliability Audit Across Simulated and Measured Data._ (under review)
+
+**Author:** Yi Xu — School of Information Engineering, Hunan Industry Polytechnic, Changsha, Hunan 410208, China
+**Email:** [Yi.Xu.Prof@outlook.com](mailto:Yi.Xu.Prof@outlook.com) · **ORCID:** [0009-0002-3789-8136](https://orcid.org/0009-0002-3789-8136)
+
 This repository contains the model and experiment code, already-run paper artifacts (`output/`), and `main.py` to re-export **Fig. 1–13** and **Table I–VI / S1–S15** (including S8a). The three public datasets are **not** redistributed (copyright / licence). Download them into `data/` as described below.
 
 Figure generators are named by **manuscript number** (`scripts/make_fig01_…` … `make_fig13.py`). Their outputs use the **same stems** as `output/paper/figures/` (e.g. `fig10_early_indicator_trajectories`).
@@ -27,7 +34,7 @@ Figure generators are named by **manuscript number** (`scripts/make_fig01_…` �
 - Windows / Linux / macOS. Run all commands from the **repository root** (the folder that contains `main.py`).
 
 ```bash
-git clone <this-repository-url>.git
+git clone https://github.com/YiXuProf/atsf-dcg-reliability-audit.git
 cd atsf-dcg-reliability-audit
 python -m venv .venv
 
@@ -55,6 +62,25 @@ python tests/smoke_test.py
 A passing run means the code and dependencies work. The smoke test uses synthetic data and **must not** be reported as paper numbers.
 
 ---
+
+### Controlled audit validation (ISA revision)
+
+The ISA revision adds a small method-sanity experiment with known component
+utility. It is separate from the paper benchmark and does not modify the
+five-cell outputs:
+
+```bash
+python scripts/controlled_audit_validation.py
+```
+
+The script evaluates known-useful, known-redundant, and deliberately
+inconclusive spectral views using paired full-versus-ablated models. It writes
+`output/controlled_audit_validation/per_seed.csv`, `summary.csv`, and
+`protocol.json`. The fixed rule is: retain when the 95% CI lower bound of
+full-minus-ablated accuracy is positive; ablate when the complete CI lies
+within the practical-equivalence bound; otherwise return `inconclusive`.
+These outputs validate the audit decision logic and are not paper benchmark
+results.
 
 ## 2. Download datasets into `data/`
 
@@ -396,7 +422,7 @@ output/
 ├── figures/        # same stems as paper/ (written by make_figXX.py)
 ├── tables/         # five-cell summary CSVs
 ├── analysis_n30/   # supplementary n=30 merge from `python main.py n30`
-├── experiments/    # per-cell results_table.csv …
+├── experiments/    # per-cell results_table.csv, diagnostics/*.jsonl, …
 ├── intermediate/   # eval_dump (α / gates / features; large)
 └── logs/
 ```
@@ -426,5 +452,50 @@ The code locates `data/` and `output/` from the repository root; you usually do 
 
 ## 8. Licence and citation
 
-**Licence:** this repository’s code is released under the [MIT License](LICENSE) . Datasets are **not** redistributed; NPPAD / TEP / Paderborn keep their own terms (Paderborn is **CC BY-NC 4.0**, non-commercial). MIT on the code does not change those dataset licences.
+**Licence:** this repository’s code is released under the [MIT License](LICENSE) (Copyright © 2026 Yi Xu). Datasets are **not** redistributed; NPPAD / TEP / Paderborn keep their own terms (Paderborn is **CC BY-NC 4.0**, non-commercial). MIT on the code does not change those dataset licences.
+
+**Citation** (manuscript under review):
+
+> Yi Xu. _Silent Failures of Adaptive Mechanisms in Data-Driven Nuclear Power Plant Transient Diagnosis: A Component-Level Reliability Audit Across Simulated and Measured Data._ (under review)
+
+**Contact:** Yi Xu — [Yi.Xu.Prof@outlook.com](mailto:Yi.Xu.Prof@outlook.com) · ORCID [0009-0002-3789-8136](https://orcid.org/0009-0002-3789-8136)
+# ISA revision: intact-model counterfactual audit
+
+The counterfactual runner trains one best-validation full model and then
+evaluates spectral, temporal, router, and gate interventions without
+retraining.  Component means are calibrated on the training split; sample
+permutations are global over the evaluation split and therefore independent
+of inference batch size.  It also repeats the suite under all seven sensor
+degradations and writes degradation-response/utility alignment statistics.
+
+The counterfactual runner currently supports `--arch atsf` (ATSF-DCG) only.
+The ordinary ablation pipeline still supports TSF-TimesNet; matching
+counterfactual hooks for that architecture are not implemented here.
+
+NPPAD Cell O, one paper seed:
+
+```bash
+python scripts/run_counterfactual_interventions.py \
+  --dataset nppad --arch atsf --config full --seed 42 \
+  --data-root data/NuclearPowerPlantAccidentData \
+  --out-dir output/counterfactual_interventions
+```
+
+Paderborn Cell D with bearing-held-out splitting:
+
+```bash
+python scripts/run_counterfactual_interventions.py \
+  --dataset paderborn --arch atsf --config full --seed 42 \
+  --split-unit bearing --data-root data/Paderborn \
+  --out-dir output/counterfactual_interventions
+```
+
+Run seeds 42--51 by repeating the command with `--seed`.  Each seed gets its
+own directory containing `clean_summary.csv`, `intervention_metrics.csv`,
+`classwise_disagreement.csv`, `component_response.csv`,
+`degradation_response_alignment.csv`, `degradation_alignment_summary.csv`,
+`paper_counterfactual_table.csv`, `counterfactual_audit.png/.svg`, and
+`protocol.json`.  Intact-model sensitivity and retrained ablation answer
+different questions and should be reported side by side, not treated as
+interchangeable evidence.
 

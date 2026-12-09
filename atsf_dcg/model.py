@@ -213,15 +213,27 @@ class ATSFDCG(nn.Module):
         return self.spec_align(self.frontend(x))
 
     def forward(self, x: torch.Tensor,
-                y: torch.Tensor | None = None) -> tuple[torch.Tensor, dict]:
+                y: torch.Tensor | None = None,
+                intervention: dict | None = None) -> tuple[torch.Tensor, dict]:
         # x: (B, N, T);  y: true labels (B,) — used ONLY by fusion
         # "fixed_class" (oracle control); every other fusion mode ignores it.
-        H_t = self.temporal_branch(x) if self.cfg.use_temporal else None
+        iv = intervention or {}
+        x_t = iv.get("temporal_input", x)
+        x_f = iv.get("spectral_input", x)
+        H_t = self.temporal_branch(x_t) if self.cfg.use_temporal else None
         H_f = (
-            self.spectral_branch(self._spectral_input(x))
+            self.spectral_branch(self._spectral_input(x_f))
             if self.cfg.use_spectral
             else None
         )
+        if H_t is not None and "temporal_override" in iv:
+            target = H_t
+            H_t = iv["temporal_override"].to(device=target.device, dtype=target.dtype)
+            H_t = H_t.expand(target.shape[0], -1, -1)
+        if H_f is not None and "spectral_override" in iv:
+            target = H_f
+            H_f = iv["spectral_override"].to(device=target.device, dtype=target.dtype)
+            H_f = H_f.expand(target.shape[0], -1, -1)
 
         # fusion
         alpha = None
@@ -256,7 +268,12 @@ class ATSFDCG(nn.Module):
         else:
             H = H_t if H_t is not None else H_f
 
+        if alpha is not None and "alpha_override" in iv:
+            alpha = iv["alpha_override"].to(device=H.device, dtype=H.dtype)
+            H = alpha * H_t + (1.0 - alpha) * H_f
+
         # gating
+        H_pre_gate = H
         G = None
         if self.gating == "dynamic":
             G = torch.sigmoid(self.gate_conv(H))  # (B,128,T')
@@ -268,6 +285,11 @@ class ATSFDCG(nn.Module):
         elif self.gating in ("sparsemax", "entmax", "lstm"):  # R4 gates
             G = self.gate(H)  # (B,128,T')
             H = G * H
+
+        if G is not None and "gate_override" in iv:
+            G = iv["gate_override"].to(device=H.device, dtype=H.dtype)
+            G = G.expand_as(H_pre_gate)
+            H = G * H_pre_gate
 
         # BiLSTM + additive attention + FC
         seq = H.transpose(1, 2)  # (B, T', 128)
