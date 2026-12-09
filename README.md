@@ -2,14 +2,16 @@
 
 Companion code for the manuscript:
 
-> Yi Xu. _Silent Failures of Adaptive Mechanisms in Data-Driven Nuclear Power Plant Transient Diagnosis: A Component-Level Reliability Audit Across Simulated and Measured Data._ (under review)
+> Yi Xu. _A Component-Level Audit of Adaptive Multisensor Fusion Under Sensor Degradation for Transient Diagnosis._ (under review)
 
 **Author:** Yi Xu — School of Information Engineering, Hunan Industry Polytechnic, Changsha, Hunan 410208, China
 **Email:** [Yi.Xu.Prof@outlook.com](mailto:Yi.Xu.Prof@outlook.com) · **ORCID:** [0009-0002-3789-8136](https://orcid.org/0009-0002-3789-8136)
 
-This repository contains the model and experiment code, already-run paper artifacts (`output/`), and `main.py` to re-export **Fig. 1–13** and **Table I–VI / S1–S15** (including S8a). The three public datasets are **not** redistributed (copyright / licence). Download them into `data/` as described below.
+This repository contains the model and experiment code, already-run paper artifacts (`output/`), controlled validation, and the intact-model counterfactual audit introduced in the ISA revision. The three public datasets are **not** redistributed (copyright / licence). Download them into `data/` as described below.
 
-Figure generators are named by **manuscript number** (`scripts/make_fig01_…` … `make_fig13.py`). Their outputs use the **same stems** as `output/paper/figures/` (e.g. `fig10_early_indicator_trajectories`).
+**Current submission map.** The main manuscript contains **Fig. 1–4** and **Table 1–5**; the Supplementary Material contains **Fig. S1–S10** and **Table S1–S33**. The committed ten-seed counterfactual tables are in `output/counterfactual_aggregate/`.
+
+Several retained scripts and output folders use the earlier, more granular artifact numbering (`scripts/make_fig01_…` … `make_fig13.py`). Those filenames identify the complete reproducibility bundle; they do not imply that the current condensed main manuscript contains thirteen figures. Their outputs retain the same stems as `output/paper/figures/` (e.g. `fig10_early_indicator_trajectories`).
 
 ```
 .
@@ -192,13 +194,13 @@ python scripts/scan_bad_mat.py
 
 ## 3. Produce all figures and tables
 
-The entry point is **`main.py`** at the repository root. It **does not train**. It reads `output/experiments/`, `output/tables/`, and `output/intermediate/eval_dump/`, then writes PNG/SVG and CSV files named as in the manuscript.
+The retained export entry point is **`main.py`** at the repository root. It **does not train**. It reads `output/experiments/`, `output/tables/`, and `output/intermediate/eval_dump/`, then writes PNG/SVG and CSV files for the complete analysis bundle. Because the current submission was condensed, some retained artifact filenames follow the earlier granular numbering described above.
 
 This package already includes a completed `output/`. After installing dependencies you can redraw figures and tables **without downloading datasets** (except the raw-waveform t-SNE panel of Fig. 6; see below).
 
 ```bash
-python main.py              # catalog of Fig. 1–13 / Table I–VII / S1–S15
-python main.py all          # all figures + tables (skips only Table VII)
+python main.py              # catalog of retained figure/table export targets
+python main.py all          # export the complete retained figure/table bundle
 python main.py n30          # supplementary n=30 merge + bearing summary (§5)
 ```
 
@@ -456,10 +458,10 @@ The code locates `data/` and `output/` from the repository root; you usually do 
 
 **Citation** (manuscript under review):
 
-> Yi Xu. _Silent Failures of Adaptive Mechanisms in Data-Driven Nuclear Power Plant Transient Diagnosis: A Component-Level Reliability Audit Across Simulated and Measured Data._ (under review)
+> Yi Xu. _A Component-Level Audit of Adaptive Multisensor Fusion Under Sensor Degradation for Transient Diagnosis._ (under review)
 
 **Contact:** Yi Xu — [Yi.Xu.Prof@outlook.com](mailto:Yi.Xu.Prof@outlook.com) · ORCID [0009-0002-3789-8136](https://orcid.org/0009-0002-3789-8136)
-# ISA revision: intact-model counterfactual audit
+# Revision: intact-model counterfactual audit
 
 The counterfactual runner trains one best-validation full model and then
 evaluates spectral, temporal, router, and gate interventions without
@@ -498,4 +500,25 @@ own directory containing `clean_summary.csv`, `intervention_metrics.csv`,
 `protocol.json`.  Intact-model sensitivity and retrained ablation answer
 different questions and should be reported side by side, not treated as
 interchangeable evidence.
+
+Aggregate the ten manuscript seeds after all runs finish:
+
+```bash
+python scripts/aggregate_counterfactual.py \
+  --input-root output/counterfactual_interventions \
+  --output-dir output/counterfactual_aggregate
+```
+
+The committed aggregate directory contains the clean-test summary, paired
+intervention tests, degradation-response alignment, all-condition summary,
+all-seed intervention metrics, and the protocol record used by the current
+manuscript and Supplementary Material.
+
+Revision-specific checks:
+
+```bash
+python tests/test_counterfactual.py
+python tests/test_controlled_audit_validation.py
+python tests/test_eval_dump.py
+```
 
